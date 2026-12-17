@@ -1,0 +1,59 @@
+<svg viewBox="0 0 640 700" role="img" aria-labelledby="about-art-title about-art-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="about-art-title">تصویرسازی مفهومی یک فضای نشیمن</title>
+  <desc id="about-art-desc">نمایی آرام از نشیمنی با پنجرهٔ قوسی، پرده، کاناپه و گیاه؛ تصویرسازی معماری است و پرترهٔ طراح نیست.</desc>
+  <defs>
+    <linearGradient id="about-wall" x1="140" y1="0" x2="500" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f0eee5"/>
+      <stop offset="1" stop-color="#dddcd0"/>
+    </linearGradient>
+    <linearGradient id="about-floor" x1="100" y1="465" x2="500" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c8b99f"/>
+      <stop offset="1" stop-color="#aa987d"/>
+    </linearGradient>
+    <linearGradient id="about-glass" x1="210" y1="135" x2="370" y2="395" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#cad8d0"/>
+      <stop offset="1" stop-color="#93a89c"/>
+    </linearGradient>
+    <linearGradient id="about-sofa" x1="140" y1="400" x2="450" y2="590" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f8f5ed"/>
+      <stop offset="1" stop-color="#d8d1c3"/>
+    </linearGradient>
+    <filter id="about-shadow" x="85" y="350" width="470" height="270" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+  </defs>
+  <path fill="#e8e5da" d="M0 0h640v700H0z"/>
+  <path fill="url(#about-wall)" d="M0 0h443v479H0z"/>
+  <path fill="#d2d2c5" d="m443 0 197 72v449l-197-42z"/>
+  <path fill="#eeeae0" d="M37 0h12v481H37zM410 0h12v482h-12z"/>
+  <path fill="#b9c9c0" d="M139 396V222a135 135 0 0 1 270 0v174H139Z"/>
+  <path fill="url(#about-glass)" d="M154 382V222a120 120 0 0 1 240 0v160H154Z"/>
+  <path fill="#b9c9c0" d="M268 104h12v278h-12zM155 255h238v10H155z"/>
+  <path fill="#788d81" d="M156 283c36-36 67-35 104-2v101H156V283Zm125-15c44-35 80-27 113 12v102H281V268Z" opacity=".44"/>
+  <path stroke="#f8f5ed" stroke-linecap="round" stroke-width="8" d="M132 190c-9 54-7 130 3 202m281-202c9 54 7 130-3 202"/>
+  <path fill="#d8cdbb" d="m0 470 443-37 197 67-398 200L0 588V470Z"/>
+  <path fill="url(#about-floor)" d="m0 535 443-72 197 77-398 160L0 588v-53Z"/>
+  <path stroke="#988a74" stroke-opacity=".38" d="m84 622 435-77M199 674l390-158M37 551l180 92M366 483l163 102"/>
+  <path fill="#827b69" d="m96 528 271-56 127 48-268 79-130-71Z" filter="url(#about-shadow)" opacity=".3"/>
+  <path fill="#d8d2c6" d="m91 510 262-52 132 50-265 75-129-73Z"/>
+  <path fill="#e7e1d5" d="m111 507 242-48 109 43-242 69-109-64Z"/>
+  <path fill="#b8aa94" d="M129 436h286c25 0 43 20 43 45v82H86v-82c0-25 18-45 43-45Z"/>
+  <path fill="url(#about-sofa)" d="M121 405h285c25 0 44 20 44 45v75H91v-75c0-25 8-45 30-45Z"/>
+  <path fill="#e9e3d7" d="M112 471h329v54H112z"/>
+  <path fill="#f3efe6" d="M136 420h121v77H108v-52c0-14 12-25 28-25Zm143 0h111c14 0 25 11 25 25v52H279v-77Z"/>
+  <path stroke="#c5bdaf" stroke-width="2" d="M260 422v75m-146-22h326"/>
+  <path fill="#b9a98e" d="m131 399 48-15 33 31-48 15-33-31Zm185 4 43-14 34 31-44 15-33-32Z"/>
+  <path fill="#776e5f" d="M105 524h11v51h-11zm320 0h11v51h-11z"/>
+  <path fill="#5f7065" d="M533 377c-27-50-14-84 5-109 17 42 17 73 4 106 28-48 59-53 77-48-25 34-48 50-80 59 35-27 71-25 91-11-34 25-66 32-103 20l5-17Z"/>
+  <path fill="#b89f77" d="M528 437h78l-12 76h-56l-10-76Z"/>
+  <path fill="#c6ad84" d="M520 429h93v14h-93z"/>
+  <path stroke="#7d8f81" stroke-width="5" d="M568 430c-4-34-1-63 7-89"/>
+  <path fill="#c3a97b" d="M454 546h88v10h-88z"/>
+  <path fill="#a88d65" d="M463 556h70v55h-70z"/>
+  <path fill="#e6dbc9" d="M469 550h58v7h-58z"/>
+  <circle cx="495" cy="537" r="13" fill="#d0bb97"/>
+  <path fill="#faf7ef" d="M493 532h4v11h-4z"/>
+  <path fill="#faf7ef" d="M490 536h10v3h-10z"/>
+  <path stroke="#d4c7b2" stroke-width="2" d="M22 603v48m20-52v55m20-60v64"/>
+  <path fill="#f4f0e7" fill-opacity=".72" d="m0 0 640 0v36L0 75z"/>
+</svg>

@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="پلان مفهومی دوطبقه با چیدمان پیشنهادی، نمای دوبعدی و حجم آکسونومتریک؛ همهٔ اندازه‌ها تقریبی‌اند.">
+  <title>پلان مفهومی دوطبقه | ارائه تعاملی</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202a32;
+      --muted: #68747d;
+      --paper: #f2f4f5;
+      --card: #ffffff;
+      --line: #343e47;
+      --sage: #e2e8e9;
+      --sand: #e8e7e2;
+      --wood: #9c8872;
+      --accent: #344c5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #e3e7e9;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    main {
+      width: min(1480px, calc(100% - 36px));
+      margin: 24px auto;
+      padding: clamp(18px, 3vw, 38px);
+      background: var(--paper);
+      border: 1px solid #d2d9dc;
+      border-radius: 18px;
+      box-shadow: 0 24px 70px #17212b1c;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid #d2d7d0;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(25px, 3vw, 38px); letter-spacing: -.5px; }
+    .subtitle { margin: 0; color: var(--muted); line-height: 1.8; }
+    .concept-tag {
+      flex: 0 0 auto;
+      padding: 9px 13px;
+      border: 1px solid #c8d1d5;
+      border-radius: 999px;
+      background: #edf1f2;
+      color: #445964;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .floor-switch-svg { cursor: pointer; }
+    .floor-switch-svg rect { fill: #f7f9fa; stroke: #9daab1; stroke-width: 1.5; }
+    .floor-switch-svg text { fill: #4b5a63; font: 11px "Segoe UI", Tahoma, Arial, sans-serif; font-weight: 700; text-anchor: middle; pointer-events: none; }
+    .floor-switch-svg[aria-pressed="true"] rect { fill: var(--accent); stroke: #263d4c; }
+    .floor-switch-svg[aria-pressed="true"] text { fill: white; }
+    .floor-switch-svg:focus .switch-focus { stroke: #d58d35; stroke-width: 3; }
+    button:focus-visible, .room:focus-visible .hit {
+      outline: 3px solid #d58d35;
+      outline-offset: 3px;
+    }
+    .floor-summary { margin-inline-start: auto; color: var(--muted); font-size: 13px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(330px, .82fr); gap: 16px; }
+    .card {
+      min-width: 0;
+      padding: 17px;
+      background: var(--card);
+      border: 1px solid #dce0d9;
+      border-radius: 12px;
+      box-shadow: 0 5px 16px #2b3d3210;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+    .card-head h2 { margin: 0; font-size: 17px; }
+    .card-head span { color: var(--muted); font-size: 12px; }
+    svg { display: block; width: 100%; height: auto; }
+    #planSvg { background: #f7f9fa; border: 1px solid #dfe5e7; border-radius: 10px; }
+    .outer-wall { fill: #f1f2f0; stroke: #303b44; stroke-width: 13; stroke-linejoin: round; }
+    .inner-wall { fill: none; stroke: #39444c; stroke-width: 8; stroke-linecap: square; stroke-linejoin: round; }
+    .thin-wall { fill: none; stroke: #7f8a91; stroke-width: 3; }
+    .column { fill: #737f86; stroke: #35414a; stroke-width: 2; }
+    .room-floor { stroke: none; }
+    .room-label { fill: #34414a; font: 17px "Segoe UI", Tahoma, Arial, sans-serif; font-weight: 650; text-anchor: middle; pointer-events: none; }
+    .room-sub { fill: #68747d; font: 12px "Segoe UI", Tahoma, Arial, sans-serif; text-anchor: middle; pointer-events: none; }
+    .furniture { stroke: #59646b; stroke-width: 2; stroke-linejoin: round; }
+    .wood { fill: #b5a38f; }
+    .fabric { fill: #dfe3e4; }
+    .linen { fill: #fff; stroke: #b8c0c3; stroke-width: 1.5; }
+    .detail-line { fill: none; stroke: #78838a; stroke-width: 1.5; }
+    .room { cursor: pointer; outline: none; }
+    .room .hit { fill: transparent; stroke: transparent; stroke-width: 3; pointer-events: all; }
+    .room:hover .hit, .room:focus .hit { fill: #42657a1a; stroke: #52768a; }
+    .room.active .hit { fill: #42657a24; stroke: #344c5c; stroke-width: 5; }
+    .win { stroke: #91b5c2; stroke-width: 9; stroke-linecap: round; }
+    .curtain { fill: none; stroke: #8b969c; stroke-width: 2; }
+    .dimension { fill: none; stroke: #77838a; stroke-width: 1.5; }
+    .dim-label { fill: #5b6870; font: 13px "Segoe UI", Tahoma, Arial, sans-serif; }
+    .garden { fill: #dce7dc; stroke: #9baa9c; stroke-width: 1.5; }
+    .plant { fill: #728c79; stroke: #50665a; stroke-width: 1.5; }
+    .path { fill: #d9d9d3; stroke: #a7aaa6; stroke-width: 1.5; }
+    .door { fill: none; stroke: #52616a; stroke-width: 3; }
+    .plan-note { display: flex; flex-wrap: wrap; gap: 9px 19px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { width: 13px; height: 13px; border: 1px solid #9a9d94; border-radius: 3px; }
+    .hint { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    #sceneSvg { min-height: 280px; background: #f4f7f8; border: 1px solid #dfe5e7; border-radius: 10px; }
+    .scene-title { fill: #34414a; font: 17px "Segoe UI", Tahoma, Arial, sans-serif; font-weight: 700; }
+    .scene-caption { fill: #68747d; font: 12px "Segoe UI", Tahoma, Arial, sans-serif; }
+    .scene-wall { stroke: #45535d; stroke-width: 3; stroke-linejoin: round; }
+    .scene-floor { fill: #e4e7e5; stroke: #77838a; stroke-width: 2; }
+    .scene-side { fill: #c8ced0; stroke: #77838a; stroke-width: 2; }
+    .scene-back { fill: #f1f3f3; stroke: #77838a; stroke-width: 2; }
+    .scene-furn { stroke: #657078; stroke-width: 2; stroke-linejoin: round; }
+    .detail-copy { margin-top: 14px; padding: 13px 14px;     background: #edf1f2; border-radius: 8px; }
+    .detail-copy h3 { margin: 0 0 5px; font-size: 15px; }
+    .detail-copy p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.85; }
+    .detail-copy button {
+      margin-top: 9px;
+      padding: 6px 10px;
+      color: #344c5c;
+      background: #fffefa;
+      border: 1px solid #bdcfc2;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .notice {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      margin-top: 16px;
+      padding: 13px 16px;
+      color: #555f58;
+      background: #e9eef0;
+      border-inline-start: 4px solid #758994;
+      border-radius: 5px;
+      font-size: 12px;
+      line-height: 1.9;
+    }
+    .notice strong { color: #34414a; }
+    footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 12px; border-top: 1px solid #d2d7d0; color: var(--muted); font-size: 11px; }
+    [hidden], .floor-layer[hidden], .scene-layer[hidden] { display: none !important; }
+    @media (max-width: 980px) {
+      main { width: min(100% - 20px, 760px); margin: 10px auto; }
+      .workspace { grid-template-columns: 1fr; }
+      .floor-summary { margin-inline-start: 0; width: 100%; }
+    }
+    @media (max-width: 560px) {
+      header { flex-direction: column; }
+      .card { padding: 11px; }
+      .card-head { align-items: flex-start; flex-direction: column; gap: 3px; }
+      .notice { grid-template-columns: 1fr; }
+      footer { flex-direction: column; }
+    }
+    @media print {
+      body { background: white; }
+      main { width: 100%; margin: 0; padding: 10mm; border: 0; box-shadow: none; }
+      .detail-copy button { display: none !important; }
+      .workspace { grid-template-columns: 1.3fr 1fr; }
+      .card { break-inside: avoid; }
+    }
+
+    :root { color-scheme: light; --ink: #292a26; --muted: #77776f; --paper: #f3f1eb; --card: #fffefa; --accent: #53675c; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { color: var(--ink); background: var(--paper); font-family: inherit; font-size: 14px; line-height: 1.8; }
+    main { width: min(1540px, calc(100% - 44px)); margin: 22px auto; padding: clamp(20px, 3.2vw, 48px); background: #fbfaf6; border: 1px solid #e1ded5; border-radius: 0; box-shadow: 0 24px 70px rgba(48, 47, 39, .09); }
+    header { align-items: center; padding: 8px 0 25px; border-bottom-color: #dedbd1; }
+    h1 { margin-bottom: 7px; font-size: clamp(28px, 3.4vw, 46px); font-weight: 500; letter-spacing: -.045em; line-height: 1.45; }
+    .subtitle { max-width: 700px; }
+    .back-link { display: inline-block; margin-bottom: 14px; color: var(--muted); font-size: 11px; text-decoration: none; }
+    .back-link span { padding-inline: 5px; color: #aa8e6d; }
+    .eyebrow { display: block; margin-bottom: 3px; color: #65796c; font-size: 11px; letter-spacing: .04em; }
+    .project-stamp { display: grid; justify-items: end; gap: 12px; color: #77776f; font-size: 12px; }
+    .project-stamp > span:first-child { font-family: Georgia, serif; font-size: 32px; }
+    .concept-tag { margin-top: 4px; padding: 7px 12px; border-color: #d5d0c4; border-radius: 999px; background: #f5f2e9; color: #625e51; }
+    .workspace { grid-template-areas: "model plan"; grid-template-columns: minmax(0, 1.28fr) minmax(340px, .88fr); gap: 16px; margin-top: 22px; direction: ltr; }
+    .card { padding: clamp(12px, 1.5vw, 20px); border-color: #e1ded5; border-radius: 4px; background: var(--card); box-shadow: 0 8px 24px rgba(48, 47, 39, .035); }
+    .plan-card { grid-area: plan; direction: rtl; }
+    .model-card { grid-area: model; direction: rtl; }
+    .card-head { margin-bottom: 13px; }
+    .card-head h2 { font-size: 17px; font-weight: 650; }
+    .card-head span { font-size: 11px; }
+    #planSvg { border-color: #e7e3da; border-radius: 2px; background: #fffefa; }
+    .floor-switch-svg rect { fill: #fbfaf6; stroke: #c9c4b8; }
+    .floor-switch-svg text { fill: #4b4c46; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
+    .floor-switch-svg[aria-pressed="true"] rect { fill: var(--accent); stroke: #405349; }
+    .room:hover .hit, .room:focus .hit { fill: #7085791a; stroke: #718578; }
+    .room.active .hit { fill: #71857932; stroke: var(--accent); }
+    .scene-frame { position: relative; min-height: 430px; overflow: hidden; border: 1px solid #e5e1d7; background: linear-gradient(rgba(141,137,122,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(141,137,122,.06) 1px, transparent 1px), #f6f4ee; background-size: 28px 28px; }
+    #sceneCanvas { display: block; width: 100%; height: 100%; min-height: 430px; cursor: grab; touch-action: none; outline: none; }
+    #sceneCanvas:active { cursor: grabbing; }
+    .scene-status { position: absolute; inset: 12px auto auto 12px; max-width: min(300px, calc(100% - 24px)); padding: 7px 10px; border: 1px solid rgba(208,203,191,.9); color: #66655d; background: rgba(251,250,246,.9); font-size: 11px; pointer-events: none; }
+    .scene-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 0 0 12px; }
+    .scene-toolbar-label { margin-inline-end: 4px; color: var(--muted); font-size: 11px; }
+    .scene-toolbar button { min-width: 54px; min-height: 36px; padding: 6px 12px; border: 1px solid #d6d1c5; border-radius: 2px; color: #4c4d46; background: #fbfaf6; font: inherit; font-size: 12px; cursor: pointer; }
+    .scene-toolbar button[aria-pressed="true"] { border-color: var(--accent); color: white; background: var(--accent); }
+    .scene-instructions { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+    .detail-copy { margin-top: 12px; padding: 13px 15px; border-inline-start: 2px solid #a38b6c; border-radius: 0; background: #f3f1e9; }
+    .detail-copy button { color: #46594e; }
+    .notice { border-inline-start-color: #a38b6c; border-radius: 2px; background: #f2efe6; }
+    .notice strong { color: #3c4039; }
+    .material-row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 13px; color: var(--muted); font-size: 11px; }
+    .material-chip { display: inline-flex; align-items: center; gap: 6px; }
+    .material-swatch { width: 15px; height: 15px; border: 1px solid #d5d0c4; border-radius: 50%; }
+    footer { border-top-color: #dedbd1; }
+    @media (max-width: 1050px) {
+      main { width: min(100% - 28px, 820px); margin: 14px auto; }
+      .workspace { grid-template-areas: "model" "plan"; grid-template-columns: 1fr; }
+      .floor-summary { margin-inline-start: 0; width: 100%; }
+      .scene-frame, #sceneCanvas { min-height: min(64vw, 500px); }
+    }
+    @media (max-width: 560px) {
+      main { width: calc(100% - 16px); margin: 8px auto; padding: 16px 12px; }
+      .scene-frame, #sceneCanvas { min-height: 330px; }
+      .concept-tag { white-space: normal; }
+      .floor-summary { font-size: 11px; }
+      .project-stamp { justify-items: start; }
+      header { align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="project-heading">
+        <a class="back-link" href="./index.html">نگار افراشته <span aria-hidden="true">/</span> نمونه‌کارها</a>
+        <span class="eyebrow">طراحی مسکونی · طرح مفهومی</span>
+        <h1>خانهٔ دوطبقه</h1>
+        <p class="subtitle">چیدمان پیشنهادی با مسیرهای روشن، فضاهای روزمره و اتاق‌های خصوصی؛ ارائهٔ هم‌زمان پلان و مدل حجمی تعاملی.</p>
+      </div>
+      <div class="project-stamp"><span>۰۱</span><span class="concept-tag">اندازه‌ها تقریبی</span></div>
+    </header>
+
+    <section class="workspace" aria-label="پلان و نمای سه‌بعدی">
+      <article class="card plan-card">
+        <div class="card-head">
+          <h2 id="planHeading">پلان دوبعدی · طبقهٔ اول</h2>
+          <span id="floorSummary" class="floor-summary">ورودی و باغچه، نشیمن، اتاق خواب ۲، حمام و راه‌پله</span>
+        </div>
+        <svg id="planSvg" viewBox="0 0 900 650" role="img" aria-labelledby="planHeading planDesc">
+          <desc id="planDesc">پلان مفهومی دوطبقه با ابعاد تقریبی، اتاق‌های قابل انتخاب و کنترل تعویض طبقه در بالای مدل حجمی قرار دارد.</desc>
+          <defs>
+            <pattern id="tilePattern" width="18" height="18" patternUnits="userSpaceOnUse">
+              <path d="M18 0H0V18" fill="none" stroke="#cbc7bd" stroke-width="1"/>
+            </pattern>
+            <pattern id="woodPattern" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M0 7H24M0 19H24" stroke="#9e7956" stroke-width="1" opacity=".28"/>
+            </pattern>
+            <marker id="dimArrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
+              <path d="M0 0L8 4L0 8Z" fill="#967b58"/>
+            </marker>
+          </defs>
+          <rect x="1" y="1" width="898" height="648" rx="8" fill="#faf9f5"/>
+          <g id="floor1Plan" class="floor-layer">
+            <path class="outer-wall" d="M190 75H735V300H790V535H520V455L325 555L78 315Z"/>
+            <path d="M190 87H727V300H780V526H523V449L326 544L91 315Z" fill="#eee7da"/>
+            <path class="room-floor" fill="#e9e4d8" d="M382 90H718V286H382Z"/>
+            <path class="room-floor" fill="#edf0ef" d="M190 88H368V282H190Z"/>
+            <path class="room-floor" fill="#e6ebe3" d="M530 321H773V517H530Z"/>
+            <path class="room-floor" fill="#e8ecec" d="M115 315L238 196L350 305L282 408Z"/>
+            <path class="room-floor" fill="#e5e9e1" d="M345 300H525V445L423 428L345 365Z"/>
+            <path class="room-floor" fill="#e6e2d8" d="M285 330L344 275L388 320L332 379Z"/>
+            <path class="inner-wall" d="M375 75V286M375 286H522M522 300V321M522 410V455M530 321H594M656 321H790M530 321V455M285 330L345 275M330 379L365 414"/>
+            <path class="thin-wall" d="M375 286H417M522 390V410"/>
+            <path class="garden" d="M15 414L77 337L119 369L67 456Z"/>
+            <path class="path" d="M54 430L78 407L151 337L166 353L94 424L71 446Z"/>
+            <path d="M142 377L167 401" fill="none" stroke="#f1f2f0" stroke-width="16"/>
+            <path class="door" d="M142 377L166 401M142 377A34 34 0 0 1 190 377"/>
+            <circle cx="158" cy="391" r="2.5" fill="#87949a"/>
+            <g aria-label="باغچهٔ ورودی">
+              <circle class="plant" cx="39" cy="414" r="8"/><circle class="plant" cx="55" cy="394" r="7"/>
+              <circle class="plant" cx="76" cy="375" r="8"/><circle class="plant" cx="32" cy="438" r="5"/>
+            </g>
+            <path class="win" d="M480 77H606M735 145V223M681 535H744"/>
+            <path class="curtain" d="M474 70V92M484 72V91M602 72V91M612 70V92M728 139H746M728 149H746M728 219H746M728 229H746"/>
+            <g class="furniture">
+              <path d="M119 321L177 267L198 287L141 342Z" fill="url(#metalGradient)"/>
+              <path d="M125 319L180 269M137 332L192 281" class="detail-line"/>
+              <rect x="202" y="353" width="54" height="18" rx="4" fill="#dfe4e5"/>
+              <path d="M209 371V392M248 371V392" class="detail-line"/>
+              <circle cx="255" cy="390" r="8" fill="#dce8df" stroke="#62766a"/>
+              <text x="192" y="402" class="room-label" font-size="15">ورودی</text>
+            </g>
+            <g class="furniture">
+              <rect x="426" y="115" width="169" height="73" rx="15" class="wood"/>
+              <rect x="435" y="121" width="151" height="60" rx="12" fill="#d9c8b0" stroke="#79664f" stroke-width="1.5"/>
+              <path d="M482 123V179M535 123V179" class="detail-line"/>
+              <rect x="643" y="134" width="20" height="96" rx="2" fill="#56655e" stroke="#35433d" stroke-width="2"/>
+              <rect x="630" y="229" width="48" height="12" rx="2" fill="#b68b61"/>
+              <rect x="418" y="219" width="104" height="64" rx="8" fill="#c6a37b"/>
+              <rect x="429" y="229" width="82" height="45" rx="6" fill="#f4eee3"/>
+              <circle cx="405" cy="236" r="11" fill="#d5c7b1"/><circle cx="535" cy="236" r="11" fill="#d5c7b1"/>
+              <circle cx="405" cy="270" r="11" fill="#d5c7b1"/><circle cx="535" cy="270" r="11" fill="#d5c7b1"/>
+              <text x="570" y="103" class="room-label" font-size="15">نشیمن</text>
+            </g>
+            <g class="furniture">
+              <rect x="582" y="345" width="140" height="148" rx="10" class="wood"/>
+              <rect x="590" y="353" width="124" height="132" rx="8" class="linen"/>
+              <rect x="597" y="360" width="110" height="18" rx="5" fill="#a9b5b9"/>
+              <rect x="598" y="384" width="48" height="24" rx="8" fill="#fff" stroke="#b8c0c3"/>
+              <rect x="653" y="384" width="48" height="24" rx="8" fill="#fff" stroke="#b8c0c3"/>
+              <path d="M598 416Q652 410 706 416V470Q652 476 598 470Z" fill="#dce2e4" stroke="#aab5ba" stroke-width="1.5"/>
+              <path d="M599 460Q652 454 705 460M652 417V469" class="detail-line"/>
+              <rect x="550" y="355" width="25" height="30" rx="4" fill="url(#metalGradient)" stroke="#77848a"/>
+              <rect x="729" y="355" width="25" height="30" rx="4" fill="url(#metalGradient)" stroke="#77848a"/>
+              <text x="652" y="511" text-anchor="middle" class="room-label" font-size="15">اتاق خواب ۲</text>
+            </g>
+            <g class="furniture">
+              <path d="M292 304L339 260L372 293L325 338Z" fill="url(#tilePattern)" stroke="#7e8d83" stroke-width="1.5"/>
+              <path d="M300 305L320 286L339 305L319 324Z" fill="#fffefa" stroke="#727d75" stroke-width="2"/>
+              <ellipse cx="319" cy="305" rx="7" ry="5" fill="#d9e8e9" stroke="#77847d"/>
+              <path d="M337 283L354 269L368 283L351 297Z" fill="#fffefa" stroke="#727d75" stroke-width="2"/>
+              <path d="M345 283L355 275L362 283L352 290Z" fill="#d9e8e9" stroke="#77847d"/>
+              <text x="326" y="347" class="room-label" font-size="13">حمام</text>
+            </g>
+            <g class="furniture">
+              <path d="M403 338L473 338V420L403 420Z" fill="#d2c1a8" stroke="#726650" stroke-width="2"/>
+              <path d="M403 349H473M403 361H473M403 373H473M403 385H473M403 397H473M403 409H473" class="detail-line"/>
+              <path d="M438 410V346" fill="none" stroke="#4d5e54" stroke-width="2" marker-end="url(#dimArrow)"/>
+              <text x="443" y="438" class="room-sub">راه‌پله</text>
+            </g>
+            <rect x="365" y="276" width="18" height="18" class="column" rx="2"/>
+            <rect x="513" y="291" width="18" height="18" class="column" rx="2"/>
+            <rect x="521" y="446" width="18" height="18" class="column" rx="2"/>
+            <g class="room" data-room="entry" tabindex="0" role="button" aria-label="جزئیات ورودی و باغچه">
+              <path class="hit" d="M100 310L239 179L370 300L282 424Z"/>
+            </g>
+            <g class="room" data-room="living" tabindex="0" role="button" aria-label="جزئیات نشیمن">
+              <path class="hit" d="M375 85H725V302H375Z"/>
+            </g>
+            <g class="room" data-room="bed2" tabindex="0" role="button" aria-label="جزئیات اتاق خواب دو">
+              <path class="hit" d="M530 321H773V517H530Z"/>
+            </g>
+            <g class="room" data-room="bath" tabindex="0" role="button" aria-label="جزئیات حمام">
+              <path class="hit" d="M283 300L341 246L389 294L332 355Z"/>
+            </g>
+            <g class="room" data-room="stairs" tabindex="0" role="button" aria-label="جزئیات راه‌پله و راهرو">
+              <path class="hit" d="M340 295H530V455L420 432L335 370Z"/>
+            </g>
+          </g>
+
+          <g id="floor2Plan" class="floor-layer" hidden>
+            <path class="outer-wall" d="M190 75H735V300H790V535H520V455L325 555L78 315Z"/>
+            <path d="M190 87H727V300H780V526H523V449L326 544L91 315Z" fill="#eee7da"/>
+            <path class="room-floor" fill="#e9e4d8" d="M382 90H718V286H382Z"/>
+            <path class="room-floor" fill="#e5e9e9" d="M530 321H773V517H530Z"/>
+            <path class="room-floor" fill="#e2e6df" d="M115 315L238 196L350 305L282 408Z"/>
+            <path class="room-floor" fill="#e5e9e1" d="M345 300H525V445L423 428L345 365Z"/>
+            <path class="room-floor" fill="url(#tilePattern)" d="M285 330L344 275L388 320L332 379Z"/>
+            <path class="room-floor" fill="#e5e9e1" d="M282 408L345 365L390 410L423 428L520 455L325 555L250 480Z"/>
+            <path class="room-floor" fill="#edf0ef" d="M190 88H368V282H190Z"/>
+            <path class="inner-wall" d="M375 75V286M375 286H522M522 300V321M522 410V455M530 321H790M530 321V455M285 330L345 275M330 379L365 414"/>
+            <path class="win" d="M480 77H606M735 145V223M681 535H744"/>
+            <path class="curtain" d="M474 70V92M484 72V91M602 72V91M612 70V92M728 139H746M728 149H746M728 219H746M728 229H746M675 529V541M685 529V541M740 529V541M750 529V541"/>
+            <g class="furniture" aria-label="آشپزخانه و غذاخوری">
+              <rect x="198" y="96" width="157" height="42" rx="4" fill="url(#metalGradient)"/>
+              <path d="M198 96V138M238 99V135M278 99V135M318 99V135M351 96V138" fill="none" stroke="#718088" stroke-width="1.5"/>
+              <rect x="206" y="101" width="26" height="29" rx="2" fill="#e7ecee" stroke="#89969c"/>
+              <path d="M206 109H232M219 101V130" class="detail-line"/>
+              <rect x="263" y="102" width="34" height="25" rx="4" fill="#f7f9fa" stroke="#7b888e"/>
+              <circle cx="280" cy="114" r="7" fill="none" stroke="#7b888e" stroke-width="1.5"/>
+              <rect x="238" y="178" width="92" height="48" rx="6" class="wood"/>
+              <rect x="244" y="183" width="80" height="38" rx="4" fill="#eef1f1" stroke="#718088" stroke-width="1.5"/>
+              <path d="M258 184V220M280 184V220M302 184V220" class="detail-line"/>
+              <rect x="217" y="187" width="16" height="22" rx="5" fill="#f8f9f8" stroke="#7b888e"/>
+              <rect x="335" y="187" width="16" height="22" rx="5" fill="#f8f9f8" stroke="#7b888e"/>
+              <text x="277" y="163" class="room-label" font-size="13">آشپزخانه</text>
+              <text x="284" y="247" class="room-label" font-size="13">غذاخوری</text>
+            </g>
+            <g class="furniture">
+              <rect x="420" y="126" width="132" height="145" rx="8" class="wood"/>
+              <rect x="427" y="133" width="118" height="131" rx="7" class="linen"/>
+              <rect x="433" y="140" width="106" height="16" rx="5" fill="#a9b5b9"/>
+              <rect x="434" y="162" width="47" height="25" rx="8" class="linen"/>
+              <rect x="487" y="162" width="47" height="25" rx="8" class="linen"/>
+              <path d="M434 193Q486 187 539 193V249Q486 255 434 249Z" fill="#dce2e4" stroke="#aab5ba" stroke-width="1.5"/>
+              <path d="M435 239Q486 233 538 239M486 194V248" class="detail-line"/>
+              <rect x="389" y="141" width="22" height="28" rx="4" fill="url(#metalGradient)" stroke="#77848a"/>
+              <rect x="560" y="141" width="22" height="28" rx="4" fill="url(#metalGradient)" stroke="#77848a"/>
+              <text x="488" y="292" class="room-label" font-size="15">اتاق خواب ۱</text>
+            </g>
+            <path d="M606 91H718V185H606Z" fill="#e6edef" stroke="#39444c" stroke-width="4"/>
+            <path d="M608 93H716V183H608Z" fill="url(#tilePattern)" stroke="#88969d" stroke-width="1.5"/>
+            <rect x="673" y="102" width="34" height="34" rx="2" fill="#dce8eb" stroke="#73848c" stroke-width="2"/>
+            <path d="M673 119H707M690 102V136" class="detail-line"/>
+            <path d="M625 153Q640 145 653 153V169Q640 177 625 169Z" fill="#fff" stroke="#73848c" stroke-width="2"/>
+            <ellipse cx="639" cy="161" rx="6" ry="4" fill="#d6e5e9"/>
+            <text x="665" y="199" class="room-label" font-size="12">حمام خصوصی</text>
+            <g aria-label="فضای چندمنظورهٔ باز">
+              <rect x="576" y="374" width="145" height="36" rx="14" fill="#e0e5e6" stroke="#7e8a90" stroke-width="2"/>
+              <rect x="584" y="379" width="129" height="25" rx="11" fill="#f8f9f9" stroke="#a4afb3"/>
+              <rect x="602" y="426" width="86" height="42" rx="6" fill="#c4b8a8" stroke="#67747c" stroke-width="2"/>
+              <rect x="608" y="431" width="74" height="32" rx="4" fill="#eceeee" stroke="#7a878d"/>
+              <text x="652" y="501" class="room-label" font-size="14">فضای چندمنظوره</text>
+            </g>
+            <text x="652" y="505" class="room-label" font-size="14">فضای چندمنظوره</text>
+            <g class="furniture">
+              <path d="M125 315L238 205L302 270L190 382Z" fill="url(#tilePattern)" stroke="#7e8d83" stroke-width="2"/>
+              <path d="M139 313L179 274L218 313L178 352Z" fill="#fffefa" stroke="#727d75" stroke-width="2"/>
+              <path d="M147 313L179 282L210 313L178 344Z" fill="#d9e8e9" stroke="#78857d" stroke-width="1.5"/>
+              <path d="M235 342L260 318L283 341L258 365Z" fill="#fffefa" stroke="#727d75" stroke-width="2"/>
+              <text x="220" y="389" class="room-label" font-size="13">حمام / خدماتی</text>
+            </g>
+            <g class="furniture">
+              <ellipse cx="340" cy="455" rx="83" ry="48" fill="#ddd4c6" opacity=".55" transform="rotate(40 340 455)"/>
+              <g transform="rotate(40 340 455)">
+                <rect x="286" y="387" width="108" height="135" rx="7" class="wood"/>
+                <rect x="293" y="394" width="94" height="121" rx="6" class="linen"/>
+                <rect x="298" y="400" width="84" height="14" rx="4" fill="#b68b61"/>
+                <rect x="299" y="419" width="37" height="22" rx="7" class="linen"/>
+                <rect x="341" y="419" width="37" height="22" rx="7" class="linen"/>
+                <path d="M299 446Q340 440 381 446V494Q340 500 299 494Z" fill="#d8c8b1" stroke="#b3a58f" stroke-width="1.3"/>
+                <path d="M300 487Q340 482 380 487M340 447V493" class="detail-line"/>
+              </g>
+              <text x="455" y="462" text-anchor="middle" class="room-label" font-size="14">اتاق خواب ۳</text>
+            </g>
+            <g class="furniture">
+              <path d="M403 335L475 335V416H403Z" fill="#d2c1a8" stroke="#726650" stroke-width="2"/>
+              <path d="M403 346H475M403 358H475M403 370H475M403 382H475M403 394H475M403 406H475" class="detail-line"/>
+              <path d="M438 407V343" fill="none" stroke="#4d5e54" stroke-width="2" marker-end="url(#dimArrow)"/>
+              <text x="445" y="428" text-anchor="middle" class="room-sub">پله</text>
+            </g>
+            <path class="inner-wall" d="M375 75V286M375 286H522M522 300V321M522 410V455M530 321H790M530 321V455M285 330L345 275M330 379L365 414M250 480L282 408M282 408L345 365M390 410L423 428"/>
+            <path d="M343 417A50 50 0 0 1 393 424" fill="none" stroke="#8f7757" stroke-width="2" stroke-dasharray="4 3"/>
+            <rect x="365" y="276" width="18" height="18" class="column" rx="2"/>
+            <rect x="513" y="291" width="18" height="18" class="column" rx="2"/>
+            <rect x="521" y="446" width="18" height="18" class="column" rx="2"/>
+            <g class="room" data-room="bed1" tabindex="0" role="button" aria-label="جزئیات اتاق خواب یک">
+              <path class="hit" d="M375 85H602V302H375Z"/>
+            </g>
+            <g class="room" data-room="ensuite" tabindex="0" role="button" aria-label="جزئیات حمام خصوصی اتاق خواب یک">
+              <path class="hit" d="M606 91H718V185H606Z"/>
+            </g>
+            <g class="room" data-room="kitchen2" tabindex="0" role="button" aria-label="جزئیات آشپزخانهٔ طبقهٔ دوم">
+              <path class="hit" d="M190 88H368V171H190Z"/>
+            </g>
+            <g class="room" data-room="dining2" tabindex="0" role="button" aria-label="جزئیات غذاخوری طبقهٔ دوم">
+              <path class="hit" d="M190 172H368V282H190Z"/>
+            </g>
+            <g class="room" data-room="loft" tabindex="0" role="button" aria-label="جزئیات فضای چندمنظوره">
+              <path class="hit" d="M530 321H773V517H530Z"/>
+            </g>
+            <g class="room" data-room="bed3" tabindex="0" role="button" aria-label="جزئیات اتاق خواب سه">
+              <path class="hit" d="M282 408L345 365L390 410L423 428L520 455L325 555L250 480Z"/>
+            </g>
+            <g class="room" data-room="bath2" tabindex="0" role="button" aria-label="جزئیات فضای خدماتی">
+              <path class="hit" d="M105 310L238 190L313 270L190 397Z"/>
+            </g>
+            <g class="room" data-room="hall2" tabindex="0" role="button" aria-label="جزئیات راهرو و راه‌پله">
+              <path class="hit" d="M337 290H530V455L420 432L335 370Z"/>
+            </g>
+          </g>
+
+          <g aria-label="ابعاد تخمینی">
+            <path d="M190 50V68M735 50V68M192 55H733" class="dimension" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>
+            <text x="462" y="43" text-anchor="middle" class="dim-label" direction="ltr">overall ≈ 8.5 m</text>
+            <path d="M818 77H797M818 535H797M812 79V533" class="dimension" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>
+            <text x="837" y="307" text-anchor="middle" class="dim-label" direction="ltr" transform="rotate(-90 837 307)">≈ 7.2 m</text>
+            <rect x="26" y="575" width="306" height="42" rx="6" fill="#eef1f1" stroke="#d4dadd"/>
+            <text x="179" y="592" text-anchor="middle" class="dim-label">راهنمای مقیاسِ تصویری</text>
+            <rect x="125" y="601" width="104" height="8" rx="2" fill="url(#metalGradient)"/>
+            <text x="239" y="610" class="dim-label" direction="ltr">1.6 m</text>
+          </g>
+        </svg>
+        <div class="plan-note">
+          <span class="legend-item"><i class="swatch" style="background:#e9eef0"></i>فضای داخلی</span>
+          <span class="legend-item"><i class="swatch" style="background:#aab4b8"></i>مبلمان</span>
+          <span class="legend-item"><i class="swatch" style="background:#d9e8eb"></i>آب / پنجره</span>
+          <span class="legend-item"><i class="swatch" style="background:#46545d"></i>نقاط ستون فرضی</span>
+          <span>مقیاس تقریبی با مرجع تخت ۱٫۶ × ۲ متر</span>
+        </div>
+        <p class="hint">چیدمان دو طبقه با یک footprint کلی هماهنگ شده است؛ مرزها، بازشوها و اندازه‌ها همگی تقریبی‌اند.</p>
+      </article>
+
+      <article class="card model-card">
+        
+        <div class="card-head">
+          <h2 id="sceneHeading">نمای آکسونومتریک</h2>
+          <span>مدل سه‌بعدی تعاملی · حجم و مبلمان مفهومی</span>
+        </div>
+        <div class="scene-toolbar" aria-label="انتخاب طبقه برای مدل سه‌بعدی">
+          <span class="scene-toolbar-label">نمایش طبقه</span>
+          <button type="button" data-floor-choice="1" aria-pressed="true">طبقهٔ اول</button>
+          <button type="button" data-floor-choice="2" aria-pressed="false">طبقهٔ دوم</button>
+          <button type="button" id="resetCamera">بازنشانی دید</button>
+        </div>
+        <div class="scene-frame" id="sceneFrame">
+          <canvas id="sceneCanvas" tabindex="0" role="img" aria-label="مدل سه‌بعدی تعاملی خانهٔ دوطبقه؛ برای چرخاندن بکشید و برای انتخاب فضا کلیک کنید."></canvas>
+          <div class="scene-status" id="sceneStatus" role="status" aria-live="polite">در حال آماده‌سازی مدل سه‌بعدی…</div>
+        </div>
+        <p class="scene-instructions">برای چرخاندن مدل بکشید؛ با چرخ ماوس یا حرکت دو انگشت بزرگ‌نمایی کنید. برای دیدن یک فضا، آن را در پلان یا مدل انتخاب کنید.</p>
+        <div class="detail-copy" aria-live="polite">
+          <h3 id="detailTitle">نمای کلی طبقهٔ اول</h3>
+          <p id="detailDescription">یک اتاق را در پلان یا مدل انتخاب کنید تا اطلاعات آن نمایش داده شود. این چیدمان مفهومی است و اندازه‌ها تقریبی‌اند.</p>
+          <button type="button" id="resetDetail" hidden>بازگشت به نمای کلی</button>
+        </div>
+        <div class="material-row" aria-label="راهنمای مصالح مفهومی">
+          <span>پالت مفهومی</span>
+          <span class="material-chip"><i class="material-swatch" style="background:#e8e2d7"></i>سنگ روشن</span>
+          <span class="material-chip"><i class="material-swatch" style="background:#aa8e6d"></i>چوب طبیعی</span>
+          <span class="material-chip"><i class="material-swatch" style="background:#dce7e1"></i>پارچه و شیشه</span>
+        </div>
+        
+      </article>
+    </section>
+
+    <aside class="notice">
+      <div><strong>یادداشت مهم:</strong> همهٔ اندازه‌ها، نسبت‌ها، ضخامت دیوار و محل بازشوها برآورد تصویری‌اند؛ مقیاس با فرض تخت استاندارد ۱٫۶ × ۲ متر تخمین زده شده است. این طرح نقشهٔ اجرایی یا برداشت دقیق نیست و برای ساخت‌وساز، خرید یا تصمیم فنی باید اندازه‌برداری حضوری و بررسی متخصص انجام شود.</div>
+      <strong>مقیاس: تقریبی</strong>
+    </aside>
+    <footer>
+      <span>فضاهایی روشن و آرام، برای زندگی روزمره.</span>
+      <span>پلان مفهومی · اندازه‌ها تقریبی و نیازمند برداشت میدانی</span>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+      const floorLayers = { "1": document.getElementById("floor1Plan"), "2": document.getElementById("floor2Plan") };
+      const floorChoices = Array.from(document.querySelectorAll("[data-floor-choice]"));
+      const summary = document.getElementById("floorSummary");
+      const planHeading = document.getElementById("planHeading");
+      const detailTitle = document.getElementById("detailTitle");
+      const detailDescription = document.getElementById("detailDescription");
+      const resetDetail = document.getElementById("resetDetail");
+      let activeFloor = "1";
+      let activeRoom = null;
+      const rooms = {
+        entry: { floor: "1", title: "ورودی و باغچه", dimension: "ابعاد تقریبی؛ نیازمند برداشت", description: "ورودی به مسیر سنگ‌فرش و باغچهٔ کوچک باز می‌شود؛ محل در و بازشوها پیشنهادی است.", type: "entry" },
+        living: { floor: "1", title: "نشیمن", dimension: "حدود ۵٫۲ × ۳٫۴ متر", description: "فضای نشیمن با مبل، میز جلو مبلی و محل تلویزیون جانمایی شده است. چیدمان و بازشوها پیشنهادی‌اند.", type: "living" },
+        bed2: { floor: "1", title: "اتاق خواب ۲", dimension: "حدود ۳٫۷ × ۳٫۱ متر", description: "اتاق خواب دوم در طبقهٔ اول قرار دارد؛ محل دقیق در و پنجره باید با برداشت واقعی کنترل شود.", type: "bed" },
+        bath: { floor: "1", title: "حمام", dimension: "حدود ۱٫۸ × ۱٫۷ متر", description: "حمام مشترک نزدیک هستهٔ مرکزی قرار دارد؛ ابعاد و محل تأسیسات نیازمند اندازه‌برداری است.", type: "bath" },
+        stairs: { floor: "1", title: "راهرو و راه‌پله", dimension: "عرض مسیر حدود ۱٫۳۵ متر", description: "راه‌پله نزدیک راهروی مرکزی است. ابعاد نهایی باید از محل برداشت شود.", type: "stairs" },
+        kitchen2: { floor: "2", title: "آشپزخانه", dimension: "ابعاد تقریبی؛ نیازمند برداشت", description: "آشپزخانه در گوشهٔ بالایی پلان قرار دارد و کابینت‌ها به دیوار متصل‌اند.", type: "kitchen" },
+        dining2: { floor: "2", title: "غذاخوری", dimension: "ابعاد تقریبی؛ نیازمند برداشت", description: "میز غذاخوری در کنار آشپزخانه و با فاصله از کانتر چیده شده است.", type: "dining" },
+        bed1: { floor: "2", title: "اتاق خواب ۱", dimension: "حدود ۴٫۸ × ۳٫۲ متر", description: "اتاق خواب اصلی در بخش بالایی قرار گرفته و حمام اختصاصی در گوشهٔ آن جانمایی شده است.", type: "bed" },
+        ensuite: { floor: "2", title: "حمام خصوصی اتاق خواب ۱", dimension: "ابعاد تقریبی؛ نیازمند برداشت", description: "حمام اختصاصی شامل فضای دوش و توالت است؛ ابعاد و تأسیسات باید در محل بررسی شود.", type: "bath" },
+        bed3: { floor: "2", title: "اتاق خواب ۳", dimension: "ابعاد تقریبی؛ نیازمند برداشت", description: "اتاق خواب سوم در بخش پایین پلان قرار دارد؛ چیدمان داخلی مفهومی است.", type: "bed" },
+        bath2: { floor: "2", title: "حمام / بخش خدماتی", dimension: "ابعاد دقیق نامشخص", description: "فضای خدماتی و حمام در شاخهٔ کناری پلان قرار دارد؛ کاربری نهایی باید در محل تأیید شود.", type: "bath" },
+        hall2: { floor: "2", title: "راهرو و راه‌پله", dimension: "عرض مسیر حدود ۱٫۳۵ متر", description: "راهرو میان اتاق‌ها، آشپزخانه و بخش خدماتی قرار می‌گیرد.", type: "stairs" },
+        loft: { floor: "2", title: "فضای چندمنظوره", dimension: "ابعاد تقریبی؛ نیازمند برداشت", description: "فضای باز برای چیدمان منعطف در نظر گرفته شده است.", type: "living" }
+      };
+      function updateSelectedNodes(roomId) {
+        document.querySelectorAll(".room.active").forEach(function (node) { node.classList.remove("active"); });
+        if (roomId) document.querySelectorAll('.room[data-room="' + roomId + '"]').forEach(function (node) { node.classList.add("active"); });
+      }
+      function clearDetail() {
+        activeRoom = null;
+        updateSelectedNodes(null);
+        resetDetail.hidden = true;
+        detailTitle.textContent = "نمای کلی طبقهٔ " + (activeFloor === "1" ? "اول" : "دوم");
+        detailDescription.textContent = "یک اتاق را در پلان یا مدل انتخاب کنید تا اطلاعات آن نمایش داده شود. این چیدمان مفهومی است و اندازه‌ها تقریبی‌اند.";
+        if (window.architectureScene) window.architectureScene.selectRoom(null);
+      }
+      function selectRoom(roomId) {
+        const room = rooms[roomId];
+        if (!room || room.floor !== activeFloor) return;
+        activeRoom = roomId;
+        updateSelectedNodes(roomId);
+        detailTitle.textContent = room.title + " · " + room.dimension;
+        detailDescription.textContent = room.description;
+        resetDetail.hidden = false;
+        if (window.architectureScene) window.architectureScene.selectRoom(roomId);
+      }
+      function setFloor(floor) {
+        if (floor !== "1" && floor !== "2") return;
+        activeFloor = floor;
+        Object.keys(floorLayers).forEach(function (key) {
+          floorLayers[key].toggleAttribute("hidden", key !== floor);
+        });
+        floorChoices.forEach(function (button) {
+          button.setAttribute("aria-pressed", String(button.dataset.floorChoice === floor));
+        });
+        const label = floor === "1" ? "اول" : "دوم";
+        planHeading.textContent = "پلان دوبعدی · طبقهٔ " + label;
+        summary.textContent = floor === "1"
+          ? "ورودی و باغچه، نشیمن، اتاق خواب ۲، حمام و راه‌پله"
+          : "آشپزخانه و غذاخوری، اتاق‌های خواب ۱ و ۳، حمام اختصاصی و خدماتی";
+        clearDetail();
+        if (window.architectureScene) window.architectureScene.setFloor(floor);
+      }
+      document.getElementById("planSvg").addEventListener("click", function (event) {
+        const roomNode = event.target.closest(".room");
+        if (roomNode) selectRoom(roomNode.dataset.room);
+      });
+      document.getElementById("planSvg").addEventListener("keydown", function (event) {
+        const roomNode = event.target.closest(".room");
+        if (roomNode && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          selectRoom(roomNode.dataset.room);
+        }
+      });
+      floorChoices.forEach(function (button) {
+        button.addEventListener("click", function () { setFloor(button.dataset.floorChoice); });
+      });
+      resetDetail.addEventListener("click", clearDetail);
+      document.getElementById("resetCamera").addEventListener("click", function () {
+        if (window.architectureScene) window.architectureScene.resetCamera();
+      });
+      window.planState = { getFloor: function () { return activeFloor; }, getRoom: function () { return activeRoom; }, selectRoom: selectRoom };
+    }());
+  </script>
+  <script type="module">
+    const frame = document.getElementById("sceneFrame");
+    const canvas = document.getElementById("sceneCanvas");
+    const status = document.getElementById("sceneStatus");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function setStatus(message) { status.textContent = message; }
+    function startViewer(THREE) {
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setClearColor(0xf6f4ee, 1);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xf6f4ee);
+      scene.fog = new THREE.Fog(0xf6f4ee, 16, 29);
+      const camera = new THREE.OrthographicCamera(-7, 7, 5, -5, .1, 60);
+      const target = new THREE.Vector3(0, .35, 0);
+      const spherical = new THREE.Spherical(14, .92, .86);
+      const ambient = new THREE.HemisphereLight(0xfffcf4, 0xa49a86, 2.2);
+      scene.add(ambient);
+      const keyLight = new THREE.DirectionalLight(0xfff4df, 3.1);
+      keyLight.position.set(-5, 10, 7);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.left = -9;
+      keyLight.shadow.camera.right = 9;
+      keyLight.shadow.camera.top = 9;
+      keyLight.shadow.camera.bottom = -9;
+      scene.add(keyLight);
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 1 }));
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -.24;
+      ground.receiveShadow = true;
+      scene.add(ground);
+      const materials = {
+        wall: new THREE.MeshStandardMaterial({ color: 0xe7e1d7, roughness: .88 }),
+        wallAlt: new THREE.MeshStandardMaterial({ color: 0xd7d0c4, roughness: .9 }),
+        wood: new THREE.MeshStandardMaterial({ color: 0xa98c68, roughness: .72 }),
+        woodLight: new THREE.MeshStandardMaterial({ color: 0xc3ac8e, roughness: .78 }),
+        linen: new THREE.MeshStandardMaterial({ color: 0xf1eee6, roughness: 1 }),
+        sage: new THREE.MeshStandardMaterial({ color: 0x87958a, roughness: .96 }),
+        stone: new THREE.MeshStandardMaterial({ color: 0xd9d4c9, roughness: .92 }),
+        glass: new THREE.MeshStandardMaterial({ color: 0xb9cfd0, roughness: .2, metalness: .08, transparent: true, opacity: .58 }),
+        dark: new THREE.MeshStandardMaterial({ color: 0x515951, roughness: .45 }),
+        ceramic: new THREE.MeshStandardMaterial({ color: 0xf4f3ed, roughness: .28 })
+      };
+      const floors = {};
+      const selectable = [];
+      const roomSpecs = {
+        "1": [
+          { id: "entry", x: -2.8, z: .7, w: 2.6, d: 2.8, type: "entry" },
+          { id: "living", x: .8, z: -1.95, w: 4.4, d: 2.8, type: "living" },
+          { id: "bed2", x: 2.8, z: 1.85, w: 2.6, d: 2.7, type: "bed" },
+          { id: "bath", x: -.8, z: -.05, w: 1.25, d: 1.3, type: "bath" },
+          { id: "stairs", x: .75, z: .9, w: 1.3, d: 1.8, type: "stairs" }
+        ],
+        "2": [
+          { id: "kitchen2", x: -2.7, z: -2.55, w: 2.7, d: 1.5, type: "kitchen" },
+          { id: "dining2", x: -2.7, z: -.85, w: 2.7, d: 1.7, type: "dining" },
+          { id: "bath2", x: -2.7, z: 1.6, w: 2.7, d: 1.3, type: "bath" },
+          { id: "bed3", x: -2.7, z: 2.95, w: 2.7, d: 1.2, type: "bed" },
+          { id: "bed1", x: .55, z: -1.8, w: 3.7, d: 2.7, type: "bed" },
+          { id: "ensuite", x: 3.15, z: -2.5, w: 1.3, d: 1.4, type: "bath" },
+          { id: "hall2", x: .2, z: .65, w: 1.5, d: 1.4, type: "stairs" },
+          { id: "loft", x: 3, z: 1.5, w: 2.5, d: 3.5, type: "living" }
+        ]
+      };
+      function box(parent, x, y, z, w, h, d, material, castShadow) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+        mesh.position.set(x, y + h / 2, z);
+        mesh.castShadow = castShadow !== false;
+        mesh.receiveShadow = true;
+        parent.add(mesh);
+        return mesh;
+      }
+      function addWall(parent, x, z, length, alongX, material) {
+        const gap = Math.min(.72, length * .35);
+        const part = Math.max(0, (length - gap) / 2);
+        if (alongX) {
+          if (part > .04) {
+            box(parent, x - (gap + part) / 2, .02, z, part, .82, .09, material);
+            box(parent, x + (gap + part) / 2, .02, z, part, .82, .09, material);
+          }
+        } else if (part > .04) {
+          box(parent, x, .02, z - (gap + part) / 2, .09, .82, part, material);
+          box(parent, x, .02, z + (gap + part) / 2, .09, .82, part, material);
+        }
+      }
+      function addBed(parent, x, z, w, d) {
+        const bw = Math.min(1.65, w - .32);
+        const bd = Math.min(2.05, d - .35);
+        box(parent, x, .05, z, bw + .12, .28, bd + .12, materials.wood);
+        box(parent, x, .34, z, bw, .14, bd, materials.linen);
+        box(parent, x, .43, z - bd * .29, bw * .88, .2, bd * .32, materials.sage);
+        box(parent, x - bw * .25, .48, z - bd * .36, bw * .34, .09, .3, materials.ceramic, false);
+        box(parent, x + bw * .25, .48, z - bd * .36, bw * .34, .09, .3, materials.ceramic, false);
+        box(parent, x, .08, z - bd * .56, bw + .18, .64, .1, materials.woodLight);
+        box(parent, x - bw * .7, .05, z - bd * .45, .32, .42, .34, materials.woodLight);
+        box(parent, x + bw * .7, .05, z - bd * .45, .32, .42, .34, materials.woodLight);
+      }
+      function addSofa(parent, x, z) {
+        box(parent, x, .08, z, 1.8, .28, .72, materials.wood);
+        box(parent, x, .36, z + .08, 1.68, .28, .56, materials.sage);
+        box(parent, x, .4, z - .29, 1.75, .65, .12, materials.sage);
+        box(parent, x - .86, .32, z, .14, .45, .68, materials.woodLight);
+        box(parent, x + .86, .32, z, .14, .45, .68, materials.woodLight);
+        box(parent, x + .28, .03, z + .9, 1.05, .16, .64, materials.woodLight);
+        box(parent, x + .28, .21, z + .9, .92, .06, .52, materials.stone, false);
+        box(parent, x + 1.4, .02, z - .75, .08, .95, .65, materials.dark, false);
+      }
+      function addDining(parent, x, z) {
+        box(parent, x, .42, z, 1.32, .12, .78, materials.woodLight);
+        box(parent, x, .06, z, .1, .72, .1, materials.wood);
+        [[-.82, 0], [.82, 0], [0, -.62], [0, .62]].forEach(function (p) {
+          box(parent, x + p[0], .06, z + p[1], .42, .24, .38, materials.sage);
+          box(parent, x + p[0], .27, z + p[1] - .15, .42, .38, .08, materials.sage);
+        });
+      }
+      function addKitchen(parent, x, z, w) {
+        box(parent, x, .04, z - .35, w - .36, .72, .55, materials.woodLight);
+        box(parent, x, .78, z - .35, w - .28, .12, .62, materials.stone, false);
+        box(parent, x - .25, .92, z - .35, .48, .035, .3, materials.glass, false);
+        box(parent, x + .55, .91, z - .35, .34, .035, .28, materials.dark, false);
+        box(parent, x, .04, z + .48, Math.min(1.35, w - .4), .73, .45, materials.wood);
+        box(parent, x, .8, z + .48, Math.min(1.45, w - .3), .1, .51, materials.stone, false);
+      }
+      function addBath(parent, x, z, w, d) {
+        box(parent, x - w * .22, .04, z - d * .22, w * .42, .1, d * .38, materials.glass, false);
+        box(parent, x - w * .22, .16, z - d * .22, .03, .92, d * .38, materials.glass, false);
+        box(parent, x + w * .23, .06, z + d * .2, .38, .34, .35, materials.ceramic);
+        const basin = new THREE.Mesh(new THREE.CylinderGeometry(.15, .18, .12, 20), materials.ceramic);
+        basin.position.set(x - w * .25, .88, z + d * .22);
+        basin.castShadow = true;
+        parent.add(basin);
+        box(parent, x - w * .25, .06, z + d * .22, .12, .78, .12, materials.woodLight);
+      }
+      function addEntry(parent, x, z) {
+        box(parent, x, .04, z - .55, 1.0, .58, .38, materials.woodLight);
+        box(parent, x, .64, z - .55, 1.04, .08, .42, materials.stone);
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(.18, .12, .3, 12), materials.wood);
+        pot.position.set(x + .72, .15, z + .58);
+        parent.add(pot);
+        const plant = new THREE.Mesh(new THREE.SphereGeometry(.34, 10, 8), materials.sage);
+        plant.scale.set(.85, 1.4, .85);
+        plant.position.set(x + .72, .52, z + .58);
+        plant.castShadow = true;
+        parent.add(plant);
+      }
+      function addStairs(parent, x, z, d) {
+        const steps = 6;
+        for (let i = 0; i < steps; i += 1) {
+          box(parent, x, .03 + i * .11, z - d / 2 + i * .25, .75, .12 + i * .1, .27, materials.woodLight);
+        }
+      }
+      function addFurniture(parent, spec) {
+        if (spec.type === "bed") addBed(parent, spec.x, spec.z, spec.w, spec.d);
+        else if (spec.type === "living") addSofa(parent, spec.x - .1, spec.z);
+        else if (spec.type === "dining") addDining(parent, spec.x, spec.z);
+        else if (spec.type === "kitchen") addKitchen(parent, spec.x, spec.z, spec.w);
+        else if (spec.type === "bath") addBath(parent, spec.x, spec.z, spec.w, spec.d);
+        else if (spec.type === "entry") addEntry(parent, spec.x, spec.z);
+        else if (spec.type === "stairs") addStairs(parent, spec.x, spec.z, spec.d);
+      }
+      function makeFloor(floor) {
+        const group = new THREE.Group();
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(8.55, .18, 7.15), new THREE.MeshStandardMaterial({ color: 0xd8d2c7, roughness: .9 }));
+        slab.position.y = -.12;
+        slab.receiveShadow = true;
+        slab.castShadow = true;
+        group.add(slab);
+        roomSpecs[floor].forEach(function (spec, index) {
+          const material = new THREE.MeshStandardMaterial({ color: index % 2 ? 0xeae5da : 0xe5e6dd, roughness: .92, emissive: 0x000000, emissiveIntensity: .16 });
+          const plane = new THREE.Mesh(new THREE.PlaneGeometry(spec.w, spec.d), material);
+          plane.rotation.x = -Math.PI / 2;
+          plane.position.set(spec.x, -.018, spec.z);
+          plane.receiveShadow = true;
+          plane.userData.roomId = spec.id;
+          group.add(plane);
+          selectable.push(plane);
+          const x1 = spec.x - spec.w / 2;
+          const x2 = spec.x + spec.w / 2;
+          const z1 = spec.z - spec.d / 2;
+          const z2 = spec.z + spec.d / 2;
+          addWall(group, spec.x, z1, spec.w, true, materials.wall);
+          addWall(group, spec.x, z2, spec.w, true, materials.wallAlt);
+          addWall(group, x1, spec.z, spec.d, false, materials.wallAlt);
+          addWall(group, x2, spec.z, spec.d, false, materials.wall);
+          addFurniture(group, spec);
+        });
+        group.visible = floor === "1";
+        scene.add(group);
+        floors[floor] = group;
+      }
+      makeFloor("1");
+      makeFloor("2");
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let activeFloor = "1";
+      let selectedId = null;
+      let drag = null;
+      const activePointers = new Map();
+      let pinchDistance = null;
+      function render() { renderer.render(scene, camera); }
+      function updateCamera() {
+        const offset = new THREE.Vector3().setFromSpherical(spherical);
+        camera.position.copy(target).add(offset);
+        camera.lookAt(target);
+        render();
+      }
+      function resize() {
+        const width = Math.max(1, frame.clientWidth);
+        const height = Math.max(1, frame.clientHeight);
+        const aspect = width / height;
+        camera.left = -6.1;
+        camera.right = 6.1;
+        camera.top = 6.1 / aspect;
+        camera.bottom = -6.1 / aspect;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false);
+        render();
+      }
+      function setFloor(floor) {
+        activeFloor = floor;
+        floors["1"].visible = floor === "1";
+        floors["2"].visible = floor === "2";
+        selectedId = null;
+        target.set(0, .35, 0);
+        spherical.set(14, Math.PI / 3, 5 * Math.PI / 4);
+        camera.zoom = 1.04;
+        camera.updateProjectionMatrix();
+        updateCamera();
+      }
+      function selectRoom(roomId) {
+        selectedId = roomId;
+        const selected = selectable.find(function (mesh) { return mesh.userData.roomId === selectedId; });
+        selectable.forEach(function (mesh) {
+          mesh.material.color.set(mesh.userData.roomId === selectedId ? 0xb9c6b8 : (roomSpecs[activeFloor].findIndex(function (spec) { return spec.id === mesh.userData.roomId; }) % 2 ? 0xeae5da : 0xe5e6dd));
+          mesh.material.emissive.set(mesh.userData.roomId === selectedId ? 0x586b5c : 0x000000);
+        });
+        if (selected) {
+          const next = new THREE.Vector3(selected.position.x, .38, selected.position.z);
+          if (reducedMotion) {
+            target.copy(next);
+            updateCamera();
+          } else {
+            const previous = target.clone();
+            const began = performance.now();
+            function moveCamera(now) {
+              const t = Math.min(1, (now - began) / 280);
+              const eased = 1 - Math.pow(1 - t, 3);
+              target.lerpVectors(previous, next, eased);
+              updateCamera();
+              if (t < 1) window.requestAnimationFrame(moveCamera);
+            }
+            window.requestAnimationFrame(moveCamera);
+          }
+        } else render();
+      }
+      function pick(event) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+        raycaster.setFromCamera(pointer, camera);
+        const visiblePlanes = selectable.filter(function (mesh) { return mesh.parent.visible && mesh.parent.parent === scene; });
+        const hit = raycaster.intersectObjects(visiblePlanes, false)[0];
+        if (hit && window.planState) window.planState.selectRoom(hit.object.userData.roomId);
+      }
+      function distanceBetweenPointers() {
+        const points = Array.from(activePointers.values());
+        if (points.length < 2) return 0;
+        return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      }
+      canvas.addEventListener("pointerdown", function (event) {
+        if (event.button !== undefined && event.button !== 0) return;
+        activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        canvas.setPointerCapture(event.pointerId);
+        if (activePointers.size > 1) {
+          drag = null;
+          pinchDistance = distanceBetweenPointers();
+          return;
+        }
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+      });
+      canvas.addEventListener("pointermove", function (event) {
+        if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (activePointers.size === 2) {
+          const nextDistance = distanceBetweenPointers();
+          if (pinchDistance && nextDistance) {
+            camera.zoom = THREE.MathUtils.clamp(camera.zoom * nextDistance / pinchDistance, .62, 2.25);
+            camera.updateProjectionMatrix();
+            render();
+          }
+          pinchDistance = nextDistance;
+          return;
+        }
+        if (!drag || drag.id !== event.pointerId) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+        if (drag.moved) {
+          spherical.theta -= dx * .006;
+          spherical.phi = THREE.MathUtils.clamp(spherical.phi + dy * .005, .25, 1.48);
+          drag.x = event.clientX;
+          drag.y = event.clientY;
+          updateCamera();
+        }
+      });
+      canvas.addEventListener("pointerup", function (event) {
+        const wasPinching = activePointers.size > 1;
+        const wasClick = drag && drag.id === event.pointerId && !drag.moved;
+        activePointers.delete(event.pointerId);
+        if (wasPinching) {
+          pinchDistance = null;
+          drag = null;
+          return;
+        }
+        if (wasClick) pick(event);
+        if (drag && drag.id === event.pointerId) drag = null;
+      });
+      canvas.addEventListener("pointercancel", function (event) {
+        activePointers.delete(event.pointerId);
+        pinchDistance = null;
+        drag = null;
+      });
+      canvas.addEventListener("wheel", function (event) {
+        event.preventDefault();
+        camera.zoom = THREE.MathUtils.clamp(camera.zoom * (event.deltaY < 0 ? 1.08 : .92), .62, 2.25);
+        camera.updateProjectionMatrix();
+        render();
+      }, { passive: false });
+      canvas.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          spherical.theta += event.key === "ArrowLeft" ? -.12 : .12;
+          updateCamera();
+        } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+          spherical.phi = THREE.MathUtils.clamp(spherical.phi + (event.key === "ArrowUp" ? -.08 : .08), .25, 1.48);
+          updateCamera();
+        } else if (event.key === "+" || event.key === "=") {
+          camera.zoom = Math.min(2.25, camera.zoom * 1.1);
+          camera.updateProjectionMatrix();
+          render();
+        } else if (event.key === "-") {
+          camera.zoom = Math.max(.62, camera.zoom / 1.1);
+          camera.updateProjectionMatrix();
+          render();
+        }
+      });
+      const observer = new ResizeObserver(resize);
+      observer.observe(frame);
+      window.addEventListener("resize", resize, { passive: true });
+      resize();
+      window.architectureScene = {
+        setFloor: setFloor,
+        selectRoom: selectRoom,
+        resetCamera: function () { selectedId = null; target.set(0, .35, 0); spherical.set(14, Math.PI / 3, 5 * Math.PI / 4); camera.zoom = 1.04; camera.updateProjectionMatrix(); updateCamera(); }
+      };
+      setFloor(window.planState ? window.planState.getFloor() : "1");
+      const initialRoom = window.planState ? window.planState.getRoom() : null;
+      if (initialRoom) selectRoom(initialRoom);
+      setStatus("مدل آماده است · برای چرخاندن بکشید");
+    }
+    async function loadViewer() {
+      try {
+        const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js");
+        startViewer(THREE);
+      } catch (error) {
+        console.error("Three.js scene could not be initialized.", error);
+        setStatus("مدل سه‌بعدی در دسترس نیست؛ پلان دوبعدی همچنان قابل استفاده است.");
+      }
+    }
+    if ("IntersectionObserver" in window) {
+      const sceneObserver = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) {
+          sceneObserver.disconnect();
+          loadViewer();
+        }
+      }, { rootMargin: "120px" });
+      sceneObserver.observe(frame);
+    } else loadViewer();
+  </script>
+</body>
+</html>
